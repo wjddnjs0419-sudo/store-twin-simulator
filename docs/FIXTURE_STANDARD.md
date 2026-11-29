@@ -2,7 +2,7 @@
 
 | Structure | Slots in preview | Source and use |
 |---|---:|---|
-| High L-Grid | 44 | Team-confirmed slot count. Single-sided frame geometry reviewed in Fixture Lab |
+| High L-Grid | 44 | Team-confirmed slot count. Single-sided frame geometry reviewed in Fixture Builder technical inspection |
 | High T-Grid | 44 | Team-confirmed slot count. Two selling faces in the store model |
 | Low Grid | 24 | Catalogue 24-wire reference. Slot mapping is an assumption |
 | TG 2.0 | 44 | Catalogue 44-wire backbone. TG slot mapping is an assumption |
@@ -13,7 +13,7 @@ The L65 operating rule uses 480 mm on High and 360 mm on Low for Flat Peg (볼�
 
 Count each physical bay once. Selling faces can be counted separately for modeled commercial frontage. Read the trace dimensions independently of commercial LM.
 
-The Fixture Lab includes LINEAR Ball Peg 5428395, basket separator 5433341 and Hanging Bar Adaptor 5428545 as shape previews. These entries are excluded from scenario mounting until their supported position is verified. TG Ball Peg 5428607 is a TG-specific mounting option. Ball peg, separator and adaptor dimensions are approximate unless supplied by the source.
+The Fixture Builder technical inspection includes LINEAR Ball Peg 5428395, basket separator 5433341 and Hanging Bar Adaptor 5428545 as shape previews. These entries are excluded from scenario mounting until their supported position is verified. TG Ball Peg 5428607 is a TG-specific mounting option. Ball peg, separator and adaptor dimensions are approximate unless supplied by the source.
 
 Proposal quantities count each physical frame only once, regardless of its selling faces. Full-metre Low Grid rows use one first metre (5104396) and one following metre (5220421) per additional bay. Each modeled TG includes one base (5428593), one side-board pair (5428594), and one backbone (5428595). The catalogue code for High frames and half-metre Low frames remains unverified. Counts are planning quantities and exclude unspecified fasteners and unmodeled frame components.
 
@@ -28,3 +28,5 @@ LINEAR shoe rack 5422953 uses the catalogue photo to model a raised perimeter an
 Catalogue references show a loop and brace on torso pegs 5428443 and 5428605, a sloped front on wire basket 5422948, and a rectangular section on U Peg 5433314. Model widths, bends and attachment details remain estimates except where the source supplies dimensions.
 
 L65 uses 50 cm basket 5422948 and 25 cm basket 5428535 (LINEAR rows 20 and 50). Divider 5433341 (LINEAR row 21) divides the 50 cm basket into two compartments. Both baskets hook onto a Hanging Bar and require a second Hanging Bar exactly two slots below on the same bay and selling face, as confirmed by the operator. Projection and 25 cm basket height are unverified.
+
+Fixture Builder and Store Plan share the serializable mounting records. A version 1 fixture template carries physical grid dimensions, cover settings, and bay/face slot assignments. Instantiation copies the assembly and assigns a new ID. A store edit preserves the row's position, zone, group, family ranges, and unrelated attachments. The Builder checks procedural attachment envelopes for overlaps and flags estimated geometry. Its placement check uses the store’s projected envelopes, including mounted attachments and product displays.

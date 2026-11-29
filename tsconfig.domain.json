@@ -11,6 +11,7 @@
   },
   "include": [
     "src/layout.js",
+    "src/fixture-assembly.js",
     "src/grid-runs.js",
     "src/layout-inspection.js",
     "src/store-profile.js",

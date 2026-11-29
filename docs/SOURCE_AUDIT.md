@@ -136,3 +136,9 @@ PDF pp.28–29 provide original men's running-shoe cutouts with visible item cod
 The 12 running shoe cutouts also drive side-profile 3D previews. The local generator trims the paper margins, samples each shoe's upper and lower outline, and maps the photo onto the broad faces of a shallow extrusion. The depth, edge colours, bevel and length are display assumptions. The original photo is a single view, so sole tread, far-side detail and dimensions are unverified. A locally imported model for the same shoe code supersedes the outline preview.
 
 The operator clarified that the three lower-left Running aisles are Women’s Running, Running Shoes and Men’s Running from left to right. Men’s Running has the most traffic, followed by Women’s Running and then Running Shoes. The earlier central-aisle-first interpretation was superseded. No numerical footfall counts were supplied.
+
+### High L/T 프레임과 배치 검토용 파티션
+
+엑셀 `LINEAR!D56`(5428556)은 브래킷 사진이며, 배경에서 슬롯 기둥과 와이어 면을 확인할 수 있다. `LINEAR!D16`(5422924)은 44선 양면 배경판을 보여 준다. `TOTAL!E16` 및 `Sheet6` 1행은 해당 배경판을 5461299로 기록하므로 동일 코드로 단정하지 않았다. 원본에서 High L/T 완제품 코드, 발 단면과 돌출 치수는 확인하지 못했다. 받침은 기존 기술 뷰어의 검토 치수를 사용해 High L은 앞쪽, High T는 양쪽으로 표현한다. 사진에는 없는 통판 받침대는 High 프레임에 그리지 않는다.
+
+기존 L65 시나리오에서 커버 값이 생략된 High 행은 과거의 배치·가시성 파티션을 유지한다. 실제 형상을 보여 주는 3D에서는 와이어와 기둥을 표시한다. 명시적으로 Covered를 선택하면 배경판을 표시하며, 기존 측면 파티션은 추가하지 않는다.

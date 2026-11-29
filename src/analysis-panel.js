@@ -316,7 +316,7 @@ export function mountAnalysis(panel,{scene,architecture,baseline,library,storeId
  }
  restoreSales();
  showSales();
- function clear(){stop();comparisonStatus.textContent='';showSales();result=null;mapControls.hidden=true;overview.hidden=true;comparisonDetail.hidden=true;selector.value='';table.replaceChildren();exportButton.hidden=true;productPanel.hidden=true;productTable.replaceChildren();showHeat();}
+ function clear(stale=false){const wasActive=Boolean(result||worker);stop();comparisonStatus.textContent=stale&&wasActive?'Proposal changed. Run the comparison again to refresh results.':'';showSales();result=null;mapControls.hidden=true;overview.hidden=true;comparisonDetail.hidden=true;selector.value='';table.replaceChildren();exportButton.hidden=true;productPanel.hidden=true;productTable.replaceChildren();showHeat();}
  function readSettings(){
   if(!form.checkValidity())throw Error('Review the highlighted simulation setting.');
   const values=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,percentageSettings.has(k)?Number(v)/100:Number(v)]));

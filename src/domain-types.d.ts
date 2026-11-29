@@ -59,3 +59,13 @@ export interface StoreProfile {
   architecture: Architecture;
   baseline: Run[];
 }
+
+export interface FixtureTemplate {
+  version: 1;
+  id: string;
+  name: string;
+  created: string;
+  modified: string;
+  assembly: Pick<Run, 'type' | 'width' | 'depth' | 'bays' | 'faces' | 'moduleLM' | 'covered' |
+    'coverThicknessMm' | 'coverEdgeGapMm' | 'coverColor' | 'merchandising'>;
+}

@@ -19,7 +19,7 @@ import { fittingRoomAccess } from './fitting-room.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import './style.css';
 
-import {xScale,zScale,shell,baseline as l65Baseline,createScenario,footprint} from './layout.js';
+import {xScale,zScale,shell,baseline as l65Baseline,createScenario,footprint,validRuns} from './layout.js';
 import {mountEditor} from './store-editor.js';
 import {drawRun,drawPlanningRun} from './store-grid.js';
 const requestedStore=new URLSearchParams(location.search).get('store');
@@ -34,7 +34,12 @@ const storeId=profile?.id??'l65';
 const models=localModelLibrary(storeId);
 const architecture=profile?.architecture??l65Architecture;
 const baseline=profile?.baseline??l65Baseline;
-const scenario=createScenario(baseline);
+let savedProposal;
+try{
+ const saved=JSON.parse(localStorage.getItem(storeId+'-move-v1')??'null');
+ if(validRuns(saved))savedProposal=saved;
+}catch{}
+const scenario=createScenario(savedProposal??baseline);
 const library=scenarioLibrary({getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value)},storeId);
 const floorBounds=new T.Box2().setFromPoints(architecture.boundary.map(([x,z])=>new T.Vector2(x,z)));
 const centre=floorBounds.getCenter(new T.Vector2()),span=floorBounds.getSize(new T.Vector2());
@@ -642,7 +647,7 @@ let activeRuns=scenario.runs, lastProposal=scenario.runs, activeSelection=new Se
 const clearFlow=mountFlowPreview(flowPanel,{scene,architecture,models,getRuns:()=>activeRuns,getConfig:analysis.getPlaybackConfig,onCustomer:updateCustomer,onFittingDoors:updateFittingDoors,draw});
 const showLayout=(runs,selected)=>{
  if(activeRuns!==runs)clearFlow();
- if(lastProposal!==scenario.runs){lastProposal=scenario.runs;analysis.clear();}
+ if(lastProposal!==scenario.runs){lastProposal=scenario.runs;analysis.clear(true);}
  activeRuns=runs;activeSelection=selected;
  updateQueue(runs,queueSpacing??.65);
  updateScene(runs,selected);

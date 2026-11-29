@@ -2,7 +2,7 @@ import {hangingGarment} from './hanging-garments.js';
 import {jacketTorso} from './running-mannequins.js';
 import { layoutEnvelopes } from './layout-inspection.js';
 import { addPlannedProducts } from './planned-products.js';
-import { frameLayout,frameCoverPanels,highGridHasPartition,highGridReturn } from './frame-layout.js';
+import { frameLayout,frameCoverPanels,frameBaseParts,isHighGrid } from './frame-layout.js';
 import * as T from 'three';
 import { modelFor,productModelFor } from './local-models.js';
 import { drawAttachment } from './attachment-geometry.js';
@@ -28,6 +28,18 @@ export function drawPlanningRun(run,selected,colors){
   piece.userData.runId=run.id;
   group.add(piece);
  }
+ const barMark='#647a98';
+ if(!materials.has(barMark))materials.set(barMark,new T.MeshStandardMaterial({color:barMark,roughness:.85}));
+ for(const bar of run.merchandising){
+  if(bar.mount)continue;
+  const position=localAttachments(run,bar);
+  const rotation=run.rotation*Math.PI/180;
+  const beam=new T.Mesh(geometry,materials.get(barMark));
+  const stack=bar.slot/frameLayout(run).slots;
+  beam.position.set(position.x*Math.cos(rotation)-position.z*Math.sin(rotation),.105+stack*.015,position.x*Math.sin(rotation)+position.z*Math.cos(rotation));
+  beam.rotation.y=-rotation;beam.scale.set(position.span-.035,.015,.024);
+  group.add(beam);
+ }
  return group;
 }
 
@@ -42,7 +54,8 @@ export function drawRun(run,selected,colors,draw){
  const low=run.type==='Low Grid',tg=run.type==='TG 2.0';
  const {height,slots,spine}=frameLayout(run);
  const h=brick?height/2:height;
- const partition=highGridHasPartition(run);
+ const high=isHighGrid(run);
+
  const metal=selected?'#174bd4':'#364451',wire=selected?'#698aec':'#73808a';
  function instance(geometry,color,position,rotation,size){
   const key=geometry.id+':'+color;
@@ -58,31 +71,59 @@ export function drawRun(run,selected,colors,draw){
   const rotation=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
   instance(round,color,start.lerp(end,.5),rotation,new T.Vector3(r,length,r));
  }
- if(run.faceZones?.length===2&&!selected&&!tg){
-  box(0,.035,d/4,w,.07,d/2,colors[run.faceZones[0]]);
-  box(0,.035,-d/4,w,.07,d/2,colors[run.faceZones[1]]);
- }else box(0,.035,brick?-d/4:0,w,.07,brick?d/2:d,selected?'#a6bdfc':tg?colors.TG:colors[run.zone]);
-
- for(let i=0;i<=bays;i++){
-  const x=w*(i/bays-.5);
-  if(!partition)box(x,h/2,spine,.035,h,.035,metal);
-  box(x,.085,brick?-d/4:0,.045,.04,brick?d/2:d,metal);
- }
- if(!partition)for(let i=1;i<=slots;i++)box(0,.12+(h-.18)*i/slots,spine,w,.007,.007,wire);
- if(!partition)for(let i=1;i<bays*6;i++)box(-w/2+w*i/(bays*6),h/2,spine,.006,h,.006,wire);
- for(const panel of frameCoverPanels(run)){
-  box(panel.x,panel.bottom+panel.height/2,panel.z,panel.width,panel.height,panel.depth,
-   selected?'#8099e6':run.coverColor??(partition?wire:'#69747f'));
- }
- const returnWall=highGridReturn(run);
- if(returnWall){
-  const {x,z,width,depth,height}=returnWall;
-  box(x,height/2,z,width,height-.14,depth,selected?'#8099e6':run.coverColor??wire);
-  for(const side of [-1,1]){
-   const postZ=z+side*(depth-.08)/2;
-   box(x,height/2,postZ,.045,height,.045,metal);
-   box(x,.02,postZ,.16,.04,.08,metal);
+ if(high){
+  // The wire plane and slotted channels are visible in LINEAR rows 16 and 56.
+  // Foot reach and channel details follow the existing technical preview assumptions.
+  const span=w/bays;
+  const wirePlane=run.type==='High T-Grid'?spine:spine-.024;
+  const pitch=(h-.18)/slots;
+  const upright='#8a939a';
+  for(let bay=0;bay<=bays;bay++){
+   const x=w*(bay/bays-.5),post=.034,hole=.014;
+   box(x,h/2,spine,post,h,.017,upright);
+   for(const face of run.type==='High T-Grid'?[-1,1]:[1]){
+    for(const side of [-1,1])box(x+side*(post+hole)/4,h/2,spine+face*.008,(post-hole)/2,h,.020,upright);
+    const first=.12+pitch;
+    let bottom=0;
+    for(let slot=0;slot<=slots;slot++){
+     const top=slot===slots?h:first+slot*pitch-.007;
+     box(x,(bottom+top)/2,spine+face*.017,hole,top-bottom,.004,upright);
+     bottom=top+.014;
+    }
+   }
   }
+  for(const part of frameBaseParts(run))
+   box(part.x,part.y,part.z,part.width,part.height,part.depth,part.kind==='rail'?wire:metal);
+  for(let bay=0;bay<bays;bay++){
+   const left=-w/2+bay*span,right=left+span;
+   box((left+right)/2,h-.025,wirePlane,span-.034,.038,.033,wire);
+   for(let slot=1;slot<=slots;slot++){
+    const y=.12+pitch*slot;
+    rod([left+.017,y,wirePlane],[right-.017,y,wirePlane],.002,wire);
+   }
+   for(let column=1;column<9;column++){
+    const x=left+column*span/9;
+    rod([x,.09,wirePlane],[x,h-.025,wirePlane],.002,wire);
+   }
+  }
+ }else{
+  const [deck]=frameBaseParts(run);
+  if(run.faceZones?.length===2&&!selected&&!tg){
+   box(deck.x,deck.y,deck.z+deck.depth/4,deck.width,deck.height,deck.depth/2,colors[run.faceZones[0]]);
+   box(deck.x,deck.y,deck.z-deck.depth/4,deck.width,deck.height,deck.depth/2,colors[run.faceZones[1]]);
+  }else box(deck.x,deck.y,brick?-d/4:deck.z,deck.width,deck.height,brick?d/2:deck.depth,selected?'#a6bdfc':tg?colors.TG:colors[run.zone]);
+
+  for(let i=0;i<=bays;i++){
+   const x=w*(i/bays-.5);
+   box(x,h/2,spine,.035,h,.035,metal);
+   box(x,.085,brick?-d/4:0,.045,.04,brick?d/2:d,metal);
+  }
+  for(let i=1;i<=slots;i++)box(0,.12+(h-.18)*i/slots,spine,w,.007,.007,wire);
+  for(let i=1;i<bays*6;i++)box(-w/2+w*i/(bays*6),h/2,spine,.006,h,.006,wire);
+ }
+ for(const panel of high&&run.covered!==true?[]:frameCoverPanels(run)){
+  box(panel.x,panel.bottom+panel.height/2,panel.z,panel.width,panel.height,panel.depth,
+   selected?'#8099e6':run.coverColor??(high?'#414954':'#69747f'));
  }
  if(tg){
   box(0,h/2,0,w-.05,h-.14,.016,wire);

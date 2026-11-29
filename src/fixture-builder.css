@@ -1,0 +1,57 @@
+.fixture-builder { color: #18253b; }
+.builder-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.builder-heading h1 { margin: 0; }
+.builder-columns { display: grid; grid-template-columns: minmax(175px, 235px) minmax(320px, 1fr) minmax(205px, 255px); gap: 12px; align-items: start; }
+.builder-columns .card { min-width: 0; }
+.builder-inventory, .builder-properties { max-height: 76vh; overflow: auto; }
+.builder-inventory input, .builder-inventory select, .builder-properties select { width: 100%; }
+.builder-inventory .builder-check { display: flex; gap: 8px; align-items: center; }
+.builder-inventory .builder-check input { width: auto; }
+.builder-part { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; margin: 4px 0; font-size: .76rem; }
+.builder-part small { display: block; color: #526580; font-size: .67rem; }
+.builder-thumb { display: grid; place-items: center; position: relative; width: 40px; height: 36px; flex-shrink: 0; background: #edf1f7; }
+.builder-thumb::before { content: ''; width: 60%; height: 34%; border: 2px solid #5d718b; transform: skew(-22deg) rotate(-12deg); }
+.builder-thumb[data-kind="bar"]::before { height: 2px; }
+.builder-thumb[data-kind="wire"]::before, .builder-thumb[data-kind="tube"]::before { width: 45%; height: 4px; border-bottom: 0; border-left: 0; }
+.builder-thumb:has(img)::before { display: none; }
+.builder-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.builder-view { min-height: 0; }
+.builder-canvas { height: clamp(330px, 62vh, 780px); background: #edf1f7; margin-top: 12px; border-radius: 8px; overflow: hidden; }
+.builder-canvas canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.builder-tools, .builder-heading .slot-actions, [data-library-tools] { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.builder-tools label { display: flex; align-items: center; gap: 6px; margin: 0; }
+.builder-properties [data-grid] { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.builder-properties .grid-card { font-size: .77rem; }
+.grid-card .fixture-thumbnail { display: block; margin: 2px auto; }
+.fixture-thumbnail { width: 48px; height: 32px; vertical-align: middle; margin-right: 7px; border-radius: 3px; }
+.fixture-builder button[aria-pressed="true"] { border-color: #2854dc; background: #e6edff; color: #173ca8; }
+.builder-properties [data-mounted] button { display: block; width: 100%; margin: 4px 0; text-align: left; }
+.builder-library { margin-top: 12px; }
+.builder-library-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.builder-library-row span { margin-right: auto; }
+.fixture-builder [data-status] { min-height: 1.2em; }
+.fixture-builder [data-status][data-tone="error"] { color: #a81f23; }
+.fixture-builder [data-status][data-tone="review"] { color: #8e5805; }
+.fixture-builder-dialog { position: fixed; width: min(1450px, 97vw); max-width: none; max-height: 95vh; border: 0; border-radius: 12px; background: #f4f6f9; padding: 16px; }
+.fixture-builder-dialog::backdrop { background: #13233b90; }
+@media (max-width: 850px) {
+ .builder-columns { grid-template-columns: 1fr 1fr; }
+ .builder-view { order: -1; grid-column: 1 / -1; }
+ .builder-inventory, .builder-properties { max-height: 60vh; }
+}
+.placement-templates { display: grid; gap: 5px; margin-top: 5px; max-height: 140px; overflow: auto; }
+.placement-templates:empty, .placement-templates[hidden] { display: none; }
+.placement-templates button { text-align: left; }
+header a { color: inherit; }
+.builder-selection { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.builder-selection[hidden] { display: none; }
+.builder-selection strong { flex: 1 1 140px; font-size: .8rem; }
+.builder-assembly-source { display: block; width: 100%; margin: 4px 0; text-align: left; }
+.builder-inventory [data-assembly-inventory] { margin-bottom: 14px; }
+.history-button svg { display: block; width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.history-button[aria-label="Redo"] svg { transform: scaleX(-1); }
+.builder-canvas { position: relative; }
+.builder-placement { position: absolute; z-index: 1; top: 8px; left: 8px; right: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; background: #e6edff; border: 1px solid #c0cff6; border-radius: 4px; }
+.builder-placement[hidden] { display: none; }
+.builder-placement [role="status"] { flex: 1 1 180px; font-size: .8rem; }
+.builder-canvas.placing-assembly canvas { cursor: crosshair; }

@@ -17,13 +17,17 @@ npm run dev -- --host 127.0.0.1
 
 공칭 길이 1,000 mm를 사용합니다. 지지 구조, 슬롯 40개와 그 간격은 미리보기용입니다. 저장되는 값은 슬롯 번호이며, 추후 실측을 반영할 때 슬롯별 화면 위치를 다시 계산할 수 있습니다.
 
-## Fixture Lab
+## Fixture Builder
 
-기본 화면에서 구조와 품목을 선택해 원본 이미지와 조립 모델을 비교합니다. Low와 TG에는 각 계열의 대표 집기가 있으며, High에는 공통 검토용 바가 있습니다. 슬롯, 좌우 위치, 연장 모듈, 커버, 분해 보기와 카메라 방향을 바꿀 수 있습니다. 이 화면의 변경은 검토 세션에만 적용됩니다. 이전 슬롯 저장 기능은 화면 하단 링크에서 사용할 수 있습니다.
+Choose a grid and bay count, then select or drag components onto the front or rear selling face. Bar-mounted parts require a loading bar. Baskets also require a support bar two slots below. Use **Mount here** with the bay, slot, and horizontal position controls for keyboard or touch operation. The translucent preview shows modeled fit. Amber indicates an unverified fit or dimension.
+
+Save named assemblies to **My Fixtures**. Templates live in browser storage and can be renamed, edited, duplicated, or transferred as JSON. In **Store Plan → Implementation**, select a template from **Fixture to add** or drag its card onto the plan. Use **Edit in Fixture Builder** on a selected grid to update that instance in one undoable change. **Save** restores the proposal on reload, and **Save snapshot** keeps a separately named layout for comparison.
+
+The **Advanced Settings** link opens technical inspection, including catalogue evidence, dimension parameters, and exploded views. Local reference images are used when available. Technical viewer settings are independent of the saved assembly.
 
 ### Workbook source catalogue
 
-With Python 3, openpyxl and Pillow available, run `python3 scripts/import-catalogue.py "/path/to/original.xlsx"`. Open **Workbook source catalogue** in Fixture Lab to search the original rows. Generated snapshots and images are stored in the ignored `public/reference/catalogue/` directory. Source cells are retained verbatim where possible. Availability in source search does not verify geometry or mounting compatibility.
+With Python 3, openpyxl and Pillow available, run `python3 scripts/import-catalogue.py "/path/to/original.xlsx"`. Open **Workbook source catalogue** in the technical inspection page to search the original rows. Generated snapshots and images are stored in the ignored `public/reference/catalogue/` directory. Source cells are retained verbatim where possible. Availability in source search does not verify geometry or mounting compatibility.
 
 Use **Implementation → Export layout JSON** to save a portable baseline or proposal. **Import layout JSON** restores a compatible file as an editable proposal with undo available. Use **Save snapshot** to retain it in the local comparison library.
 

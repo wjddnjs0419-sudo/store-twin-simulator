@@ -4,7 +4,7 @@ L65 Store Twin supports local layout planning and customer-flow comparison for t
 
 | Workflow | Entry point | Acceptance check |
 |---|---|---|
-| Fixture inspection | Fixture Lab | Select an item, review its catalogue reference and inspect side, front and exploded views |
+| Fixture assembly | Fixture Builder | Mount catalogue parts, save reusable templates, and edit store instances. Advanced Settings opens technical inspection and exploded views. |
 | Implementation | Store plan | Modify a proposal, save a snapshot, reload it and compare with the source plan |
 | Merchandising | Select one proposal row | Choose bay, face and slot, attach catalogue items and export quantities |
 | Simulation | Customer flow | Route through the selected layout and play a seeded population |

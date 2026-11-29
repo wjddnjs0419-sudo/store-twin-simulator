@@ -1,3 +1,7 @@
+import {setHistoryIcon} from './history-button.js';
+import {fixtureThumbnail,openFixtureBuilder} from './fixture-builder.js';
+import {editable,fixtureLibrary,fitsStore,instantiate,makeTemplate,newGrid} from './fixture-assembly.js';
+import {drawPlanningRun} from './store-grid.js';
 import { highGridHasPartition } from './frame-layout.js';
 import { familyCommercialLM } from './l65-families.js';
 import { quantities,partStatuses } from './merch.js';
@@ -11,7 +15,7 @@ import { mountMerch } from './merch-panel.js';
 import * as T from 'three';
 import { commercialLM, footprint, gap, overlaps, types, zones, withFaceZone } from './layout.js';
 
-export function mountEditor({scenario,library,storeId='l65',models,architecture,baseline,fixtures,accessOverlay,renderer,getCamera,controls,restoreControls,updateScene,draw,canSelect=()=>true,canDrag=()=>true}){
+export function mountEditor({scenario,library,storeId='l65',models,architecture,baseline,fixtures,accessOverlay,renderer,scene,getCamera,controls,restoreControls,updateScene,draw,canSelect=()=>true,canDrag=()=>true}){
  const panel=document.createElement('section');
  panel.className='card';
  panel.innerHTML=`<h2>Edit layout</h2>
@@ -23,7 +27,7 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
  <select id="layout-view"><option>Proposal</option><option>Baseline</option></select>
  <details id="fixture-picker"><summary>Find a fixture</summary><label>Filter by sport or family<input id="run-filter" type="search"></label>
  <label for="run-select">Fixture rows</label><select id="run-select" multiple size="5" aria-describedby="editor-hint"></select></details>
- <div id="implementation-controls"><div class="fixture-placement"><label for="new-grid-type">Fixture to add</label><select id="new-grid-type"></select>
+ <div id="implementation-controls"><div class="fixture-placement"><label for="new-grid-type">Fixture to add</label><select id="new-grid-type"></select><label>Placement sport<select id="placement-zone"></select></label><label>Placement rotation<select id="placement-rotation"></select></label>
  <div class="slot-actions"><button id="place-fixture" type="button" class="primary-action" aria-pressed="false">Place fixture</button></div>
  <p class="muted" id="placement-status" role="status"></p></div><form id="run-fields"></form><div class="slot-actions" id="layout-actions"></div><details id="fixture-tools"><summary>Fixture tools</summary><div class="slot-actions"></div></details>
  <details id="scenario-files"><summary>Saved layouts and files</summary><label>Snapshot name<input id="snapshot-name" maxlength="64"></label>
@@ -72,14 +76,14 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
  const renderMerch=mountMerch(merch,()=>scenario.runs,(id,changes)=>apply(scenario.runs.map(r=>r.id===id?{...r,...changes}:r)));
  const [view,list]=panel.querySelectorAll('select'),fields=panel.querySelector('#run-fields');
  const status=panel.querySelector('#implementation-controls > [role=status]');
- let selected=new Set(),drag=null,layoutEditing=false;
+ let selected=new Set(),focusedId=null,drag=null,layoutEditing=false;
  const buttons={};
  const readOnly=()=>view.value==='Baseline';
  const runs=()=>readOnly()?baseline:scenario.runs;
  const apply=next=>{scenario.replace(next);refresh();};
  const patch=(fn)=>apply(scenario.runs.map(r=>selected.has(r.id)?fn(r):r));
  function button(name,fn){
-  const b=document.createElement('button');b.type='button';b.textContent=name;panel.querySelector(['Rotate','Undo','Redo','Save'].includes(name)?'#layout-actions':'#fixture-tools .slot-actions').append(b);
+  const b=document.createElement('button');b.type='button';b.textContent=name;panel.querySelector(['Rotate','Undo','Redo','Save','Edit in Fixture Builder','Delete fixture'].includes(name)?'#layout-actions':'#fixture-tools .slot-actions').append(b);
   if(name==='Rotate'){
    b.textContent='Rotate 90°';
    b.id='rotate-selection';
@@ -87,11 +91,43 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
    b.setAttribute('aria-keyshortcuts','R');
    document.querySelector('#viewport').append(b);
   }
+  if(name==='Undo'||name==='Redo')setHistoryIcon(b,name);
   buttons[name]=b;b.onclick=()=>{try{fn();}catch(e){status.textContent=e.message;}};
  }
- const newType=panel.querySelector('#new-grid-type');
+ const newType=panel.querySelector('#new-grid-type'),zoneSelect=panel.querySelector('#placement-zone'),rotationSelect=panel.querySelector('#placement-rotation');
+ for(const zone of zones)zoneSelect.add(new Option(zone,zone));
+ for(const rotation of [0,90,180,270])rotationSelect.add(new Option(rotation+'°',rotation));
+ const customLibrary=fixtureLibrary(localStorage),customOptions=document.createElement('optgroup');
+ customOptions.label='My Fixtures';
+ const custom=new Map(),customCards=document.createElement('div');
+ customCards.className='placement-templates';
+ newType.after(customCards);
+ function refreshTemplates(){
+  const value=newType.value;
+  custom.clear();customOptions.replaceChildren();customCards.replaceChildren();
+  try{
+   for(const item of customLibrary.list()){
+    const id='custom:'+item.id;
+    custom.set(id,item);
+    const label=item.name+' · '+item.assembly.type+' · '+item.assembly.width.toFixed(2)+' × '+item.assembly.depth.toFixed(2)+' m';
+    customOptions.append(new Option(label,id));
+    const card=document.createElement('button');card.type='button';card.draggable=true;card.append(fixtureThumbnail(item.assembly),label);
+    card.onclick=()=>{if(readOnly())return;newType.value=id;setPlacement(true,'Click an empty area to place '+item.name+'.');};
+    card.ondragstart=event=>{
+     if(readOnly()||!canSelect()){event.preventDefault();return;}
+     newType.value=id;setPlacement(true,'Drag onto the floor to place '+item.name+'.');
+     event.dataTransfer.setData('application/x-store-fixture',id);
+    };
+    card.ondragend=()=>clearPlacementPreview();
+    customCards.append(card);
+   }
+  }catch(error){status.textContent=error.message;}
+  if([...newType.options].some(option=>option.value===value))newType.value=value;
+ }
+ window.addEventListener('focus',refreshTemplates);
  const placeButton=panel.querySelector('#place-fixture'),placementStatus=panel.querySelector('#placement-status');
  const templates=new Map();
+ const fixedOptions=document.createElement('optgroup');fixedOptions.label='Standard fixed fixtures';
  const signatures=new Set(),labels=new Set();
  for(const feature of architecture.obstacles){
   const name=(feature.name??feature.id??'Fixed fixture').replace(/ \d+$/,'');
@@ -102,30 +138,57 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
   templates.set(key,{...feature,name,template:feature.id??key});
   const label=labels.has(name)?name+' · '+feature.width.toFixed(2)+' × '+feature.depth.toFixed(2)+' m':name;
   labels.add(name);
-  newType.add(new Option(label,key));
+  fixedOptions.append(new Option(label,key));
  }
  const gridOptions=document.createElement('optgroup');
- gridOptions.label='Grid fixtures';
+ gridOptions.label='Standard Fixtures';
  for(const type of types)gridOptions.append(new Option(type,type));
- newType.append(gridOptions);
- let placing=false,placementPointer=null;
- function setPlacement(enabled,message=''){
-  placing=enabled;placementPointer=null;
+ newType.append(fixedOptions,gridOptions,customOptions);
+ refreshTemplates();
+ let placing=false,moving=false,placementPointer=null,preview=null;
+ function clearPlacementPreview(){
+  if(!preview)return;
+  scene.remove(preview);preview.traverse(object=>{if(object.isMesh)object.material.dispose();});preview=null;draw();
+ }
+ function candidate(point){
+  const fixed=templates.get(newType.value),saved=custom.get(newType.value);
+  const position={id:crypto.randomUUID(),x:point.x,z:point.z,rotation:Number(rotationSelect.value),zone:zoneSelect.value};
+  if(saved)return instantiate(saved,position);
+  if(fixed)return {...newGrid('High L-Grid'),...position,type:'Fixed fixture',width:fixed.width,depth:fixed.depth,
+   fixedFixture:{template:fixed.template,name:fixed.name,height:fixed.height??2.7,color:fixed.color??'#677683'}};
+  return {...newGrid(newType.value),...position};
+ }
+ function setPlacement(enabled,message='',move=false){
+  placing=enabled;moving=move;placementPointer=null;clearPlacementPreview();
   placeButton.setAttribute('aria-pressed',String(enabled));
-  placeButton.textContent=enabled?'Cancel placement':'Place fixture';
+  placeButton.textContent=enabled?(moving?'Cancel move':'Cancel placement'):'Place fixture';
   placementStatus.textContent=message;
   renderer.domElement.classList.toggle('placing-fixture',enabled);
  }
  placeButton.onclick=()=>setPlacement(!placing,placing?'':'Click an empty area of the floor to place this fixture.');
  newType.onchange=()=>{if(placing)setPlacement(true,'Click an empty area of the floor to place this fixture.');};
+ function moveTo(point){
+  const rows=scenario.runs.filter(row=>selected.has(row.id));
+  const anchor=rows.find(row=>row.id===focusedId)??rows[0];
+  if(!anchor)return [];
+  const dx=point.x-anchor.x,dz=point.z-anchor.z;
+  return rows.map(row=>({...row,x:row.x+dx,z:row.z+dz}));
+ }
  function addAt(point){
-  const template=templates.get(newType.value);
-  const type=template?'Fixed fixture':newType.value;
-  const entry={id:crypto.randomUUID(),x:point.x,z:point.z,width:template?.width??(type==='TG 2.0'?1.2:1),depth:template?.depth??1,
-   rotation:0,zone:zones[0],type,bays:1,faces:type==='High T-Grid'||type==='Low Grid'?2:1,family:'',merchandising:[],source:'Proposal'};
-  if(template)entry.fixedFixture={template:template.template,name:template.name,height:template.height??2.7,color:template.color??'#677683'};
-  const shape=footprint(entry);
-  if(!withinFloor(shape,architecture.boundary)||[...architecture.obstacles,...runs().flatMap(layoutEnvelopes)].some(other=>overlaps(shape,other))){
+  if(moving){
+   const next=moveTo(point);
+   const others=scenario.runs.filter(row=>!selected.has(row.id));
+   if(!next.length||next.some(row=>!fitsStore(row,others,architecture))){
+    placementStatus.textContent='Choose an empty spot where the whole selection fits.';
+    return;
+   }
+   const replacements=new Map(next.map(row=>[row.id,row]));
+   apply(scenario.runs.map(row=>replacements.get(row.id)??row));
+   setPlacement(false,'Fixture selection moved.');
+   return;
+  }
+  const entry=candidate(point);
+  if(!fitsStore(entry,runs(),architecture)){
    placementStatus.textContent='Choose an empty spot where the whole fixture fits.';
    return;
   }
@@ -134,12 +197,43 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
   selected=new Set([entry.id]);
   try{
    apply([...scenario.runs,entry]);
-   setPlacement(false,(template?.name??type)+' added.');
+   setPlacement(false,(custom.get(newType.value)?.name??entry.fixedFixture?.name??entry.type)+' added.');
   }catch(error){
    selected=previousSelection;
    placementStatus.textContent=error.message;
   }
  }
+ const singleGrid=()=>{
+  const rows=scenario.runs.filter(row=>selected.has(row.id));
+  const target=rows.length===1?rows[0]:rows.find(row=>row.id===focusedId&&row.groupId&&rows.every(member=>member.groupId===row.groupId));
+  return editable(target)?target:null;
+ };
+ button('Edit in Fixture Builder',()=>{
+  const original=singleGrid();
+  if(!original||readOnly())return;
+  const dialog=document.createElement('dialog');dialog.className='fixture-builder-dialog';
+  document.body.append(dialog);
+  let builder;
+  try{
+   dialog.showModal();
+   builder=openFixtureBuilder(dialog,{run:original,apply:updated=>{
+    if(scenario.runs.find(row=>row.id===original.id)!==original)throw Error('This fixture changed while the Builder was open.');
+    if(!fitsStore(updated,scenario.runs,architecture,original))
+     throw Error('The updated footprint crosses the floor boundary or overlaps another fixture or structure.');
+    if(JSON.stringify(updated)!==JSON.stringify(original))apply(scenario.runs.map(row=>row.id===original.id?updated:row));
+   },onClose:()=>{dialog.remove();refreshTemplates();buttons['Edit in Fixture Builder'].focus();}});
+  }catch(error){dialog.remove();throw error;}
+  dialog.oncancel=event=>{event.preventDefault();builder.cancel();};
+ });
+ button('Save as Template',()=>{
+  const run=singleGrid();
+  if(!run||readOnly())return;
+  const name=prompt('Fixture template name');
+  if(name==null)return;
+  customLibrary.save(makeTemplate(name,run));refreshTemplates();
+  status.textContent='Fixture saved to My Fixtures.';
+ });
+ button('Move',()=>setPlacement(true,'Click an empty spot to move the selected fixture or group.',true));
  button('Duplicate',()=>{
   const copiesByGroup=new Map();
   const copies=scenario.runs.filter(r=>selected.has(r.id)).map(r=>{
@@ -167,6 +261,8 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
    const x=centre.x/centre.count,z=centre.z/centre.count;
    return {...run,x:x-(run.z-z),z:z+(run.x-x),rotation};
   });
+  if(scenario.runs.some(run=>selected.has(run.id)&&!fitsStore(run,scenario.runs,architecture)))
+   status.textContent='A rotated fixture overlaps another object or crosses the floor boundary. Check the layout before saving.';
  });
  button('Join rows',()=>{
   const [a,b]=scenario.runs.filter(r=>selected.has(r.id));
@@ -175,7 +271,7 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
   selected=new Set([joined.id]);
   apply(scenario.runs.flatMap(r=>r.id===joined.id?[joined]:r.id===a.id||r.id===b.id?[]:[r]));
  });
- button('Remove',()=>{const next=scenario.runs.filter(r=>!selected.has(r.id));selected.clear();apply(next);});
+ button('Delete fixture',()=>{const next=scenario.runs.filter(r=>!selected.has(r.id));selected.clear();apply(next);});
  button('Undo',()=>{scenario.undo();refresh();});
  button('Redo',()=>{scenario.redo();refresh();});
  button('Save',()=>{localStorage.setItem(storeId+'-move-v1',JSON.stringify(scenario.runs));status.textContent='Proposal saved in this browser.';});
@@ -392,7 +488,8 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
   showCommercialLM();
   if(inspected!==runs()){clearAccessOverlay();results.replaceChildren();review.querySelector('summary').textContent='Layout review';}
   panel.querySelector('#save-snapshot').disabled=readOnly();
-  placeButton.disabled=newType.disabled=readOnly();
+  placeButton.disabled=newType.disabled=zoneSelect.disabled=rotationSelect.disabled=readOnly();
+  customCards.hidden=readOnly();
   populateRows();
   const current=runs().filter(r=>selected.has(r.id));
   fields.replaceChildren();
@@ -471,7 +568,8 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
    fields.append(split);
   }
   fields.onsubmit=e=>e.preventDefault();
-  for(const name of Object.keys(buttons))buttons[name].disabled=readOnly()||(['Remove','Rotate','Duplicate'].includes(name)&&!current.length)||(name==='Group'&&current.length<2)||(name==='Ungroup'&&!current.some(run=>run.groupId))||(name==='Join rows'&&(current.length!==2||current.some(run=>run.fixedFixture)))||(name==='Undo'&&!scenario.canUndo)||(name==='Redo'&&!scenario.canRedo);
+  for(const name of Object.keys(buttons))buttons[name].disabled=readOnly()||(['Delete fixture','Rotate','Duplicate','Move'].includes(name)&&!current.length)||(['Edit in Fixture Builder','Save as Template'].includes(name)&&!singleGrid())||(name==='Group'&&current.length<2)||(name==='Ungroup'&&!current.some(run=>run.groupId))||(name==='Join rows'&&(current.length!==2||current.some(run=>run.fixedFixture)))||(name==='Undo'&&!scenario.canUndo)||(name==='Redo'&&!scenario.canRedo);
+  buttons['Delete fixture'].hidden=readOnly()||!current.length;
   buttons.Rotate.hidden=!layoutEditing||buttons.Rotate.disabled||!canSelect();
   showClearance(runs());
   renderMerch(!readOnly()&&current.length===1&&!current[0].fixedFixture?current[0]:null);
@@ -482,7 +580,7 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
   const groupId=canDrag()?runs().find(run=>run.id===id)?.groupId:undefined;
   return groupId?runs().filter(run=>run.groupId===groupId).map(run=>run.id):[id];
  }
- list.onchange=()=>{selected=new Set([...list.selectedOptions].flatMap(o=>selectionGroup(o.value)));refresh();};
+ list.onchange=()=>{focusedId=list.selectedOptions.length===1?list.value:null;selected=new Set([...list.selectedOptions].flatMap(o=>selectionGroup(o.value)));refresh();};
  const canvas=renderer.domElement, ray=new T.Raycaster(),ground=new T.Plane(new T.Vector3(0,1,0),0);
  function cast(e){
   const b=canvas.getBoundingClientRect();
@@ -492,6 +590,7 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
   ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),camera);
  }
  canvas.addEventListener('keydown',e=>{
+  if(e.code==='KeyR'&&placing&&!moving&&!e.repeat){e.preventDefault();rotationSelect.value=(Number(rotationSelect.value)+90)%360;clearPlacementPreview();return;}
   if(e.code==='KeyR'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&canSelect()&&canDrag()&&!placing&&!drag&&!buttons.Rotate.disabled){
    e.preventDefault();buttons.Rotate.click();
   }
@@ -511,7 +610,7 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
   if(!hit)return;
   let root=hit.object;
   while(root.parent!==fixtures)root=root.parent;
-  const id=root.userData.runId;
+  const id=root.userData.runId;focusedId=id;
   canvas.focus({preventScroll:true});
   const camera=getCamera();
   if(camera.isPerspectiveCamera){
@@ -547,7 +646,42 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
   for(const [object,x,z] of drag.objects){object.position.x=x+dx;object.position.z=z+dz;}
   draw();
  }
+ function placementPoint(event){
+  cast(event);
+  const point=ray.ray.intersectPlane(ground,new T.Vector3());
+  if(!point)return null;
+  const scale=getCamera().isPerspectiveCamera?10:1;
+  return {x:Math.round(point.x*scale)/scale,z:Math.round(point.z*scale)/scale};
+ }
+ function showPlacementPreview(event){
+  const point=placementPoint(event);
+  clearPlacementPreview();
+  if(!point)return;
+  const candidates=moving?moveTo(point):[candidate(point)];
+  const others=moving?scenario.runs.filter(row=>!selected.has(row.id)):runs();
+  const valid=candidates.length&&candidates.every(row=>fitsStore(row,others,architecture)),color=valid?'#317c58':'#ba373e';
+  preview=new T.Group();preview.position.y=.07;
+  for(const entry of candidates)preview.add(drawPlanningRun(entry,false,{[entry.zone]:color,TG:color}));
+  preview.traverse(object=>{
+   if(!object.isMesh)return;
+   object.material=new T.MeshBasicMaterial({color,transparent:true,opacity:.44,depthWrite:false});
+  });
+  scene.add(preview);draw();
+ }
+ canvas.addEventListener('pointerleave',clearPlacementPreview);
+ canvas.addEventListener('dragover',event=>{
+  if(!placing||moving||!canSelect()||!event.dataTransfer.types.includes('application/x-store-fixture'))return;
+  event.preventDefault();showPlacementPreview(event);
+ });
+ canvas.addEventListener('dragleave',clearPlacementPreview);
+ canvas.addEventListener('drop',event=>{
+  if(!placing||moving||!canSelect()||!custom.has(event.dataTransfer.getData('application/x-store-fixture')))return;
+  event.preventDefault();
+  const point=placementPoint(event);
+  if(point)addAt(point);
+ });
  canvas.addEventListener('pointermove',e=>{
+  if(placing&&canSelect()){showPlacementPreview(e);return;}
   if(!drag||e.pointerId!==drag.pointerId)return;
   const delta=dragDelta(e);
   if(!delta||drag.dx===delta.dx&&drag.dz===delta.dz)return;
@@ -560,8 +694,7 @@ export function mountEditor({scenario,library,storeId='l65',models,architecture,
    const {x,y}=placementPointer;
    placementPointer=null;
    if(Math.hypot(e.clientX-x,e.clientY-y)>6)return;
-   cast(e);
-   const point=ray.ray.intersectPlane(ground,new T.Vector3());
+   const point=placementPoint(e);
    if(point)addAt(point);
    else placementStatus.textContent='Aim at the floor to place the fixture.';
    return;
