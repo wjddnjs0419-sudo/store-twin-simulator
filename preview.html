@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fixture Studio</title>
+</head>
+<body>
+  <header><img class="brand-logo" src="/brand/decathlon.png" alt="Decathlon" width="480" height="95"><strong>Fixture Studio</strong><span>L65 Cheongnyangni</span></header>
+  <main>
+    <div class="intro"><h1>Fixture preview</h1><p>Inspect a catalog fixture and try different dimensions.</p></div>
+    <nav class="modes" aria-label="Preview mode">
+      <button type="button" id="fixture-mode" aria-pressed="true">Fixture preview</button>
+      <button type="button" id="placement-mode" aria-pressed="false">Slot layout</button>
+    </nav>
+    <div class="workspace">
+      <section class="viewer" aria-label="Interactive 3D preview">
+        <div class="view-heading"><strong>3D preview</strong><span>Drag to orbit · Scroll to zoom</span></div>
+        <div id="viewport"></div>
+        <output id="dimensions" aria-label="Preview dimensions"></output>
+      </section>
+      <aside id="fixture-controls">
+        <section class="card">
+          <label for="fixture">Catalog fixture</label>
+          <select id="fixture"></select>
+          <div id="source" class="muted"></div>
+        </section>
+        <section class="card">
+          <div class="card-heading"><h2>Dimensions</h2><button type="button" id="reset">Reset</button></div>
+          <form id="parameters"></form>
+          <p id="validation" role="status" hidden>Enter a dimension from 1 to 10,000 mm.</p>
+          <p class="muted" id="fixture-note"></p>
+        </section>
+        <details id="reference" class="card" hidden>
+          <summary>Catalog reference</summary>
+          <img id="reference-image" alt="">
+        </details>
+      </aside>
+      <aside id="placement-controls" hidden>
+        <section class="card">
+          <h2>Loading bar placement</h2>
+          <p class="muted">5104406 · 1250 Low Gondola · One schematic bay</p>
+          <label class="slot-label" for="slot">Slot from bottom</label>
+          <select id="slot"></select>
+          <div class="slot-actions">
+            <button type="button" data-slot="20">Slot 20</button>
+            <button type="button" data-slot="28">Slot 28</button>
+          </div>
+          <p class="muted">L65 plan, p. 51 uses numbered positions for shelving. The slot count and spacing shown here are schematic.</p>
+          <button type="button" id="save-placement">Save placement</button>
+          <p class="muted" id="placement-status" role="status"></p>
+        </section>
+      </aside>
+    </div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+dist/
+public/reference/
+
+.DS_Store
+.vercel/

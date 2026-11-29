@@ -1,0 +1,12 @@
+# Development brief validation
+
+| Milestone | Implementation evidence | Open validation or coverage |
+|---|---|---|
+| 1. Parametric fixtures | Fixture Lab, source catalogue importer, reviewed frame examples, shared assembly geometry | Full workbook is searchable. Only the representative subset has modeled geometry and supported mounting rules. Unverified imported attachments remain visible with a takeoff warning. Physical fits need confirmation. |
+| 2. L65 reconstruction | Architecture and traced baseline share metric coordinates. PDF overlay, dual-axis scale calibration, running family allocations and source-count table | Evacuation image unavailable. Existing floor scale and unmarked dimensions remain estimates. Several product allocations and current floor conditions still lack source confirmation. |
+| 3. Move editor | Shared 2D/3D scenario state, group selection/moving, rotate, duplicate, resize and edit, overlap checks, undo/redo, named and portable snapshots | User-facing warnings are approximate envelope checks. They do not certify on-site clearance. |
+| 4. Merchandising | Selling-face/front elevation, slots, catalogue bars and upright shelf, attachments, asset proxies, photo-based 3D profiles for 12 running shoe codes, GLB/glTF and code-based proposal takeoff | Unmodeled components and unknown catalogue codes remain open. Model asset bounds and hardware quantities can be assumed. |
+| 5. Customer simulation | Seeded routing, fixed steps, display- and entrance-aware behavior, route revisits, queue, proximity, visibility and animated 3D customers with optional local GLB/glTF | No sensor calibration. Track-centerline distance/visibility and lateral playback positions differ. Over-capacity queue uses reachable staging positions where available. When staging space is exhausted, queued customers can share a position. |
+| 6. Analysis | Paired trials, exposure/visit/flow metrics, heatmaps, deltas, CSV and manual observed turnover input and CSV export | No live sales or footfall integration. Observed sales can be saved in the browser by store and reference layout. |
+
+Run `npm run typecheck`, `npm test` and `npm run test:browser`. Static checking covers the shared domain modules and their dependencies. The browser check builds the production app and exercises Fixture Lab projection, row editing, catalogue mounting, parts export, snapshot persistence, paired analysis and customer playback.

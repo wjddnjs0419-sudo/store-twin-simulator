@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "resolveJsonModule": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "src/layout.js",
+    "src/grid-runs.js",
+    "src/layout-inspection.js",
+    "src/store-profile.js",
+    "src/scenario-library.js",
+    "src/plan-calibration.js",
+    "src/navigation.js",
+    "src/analysis.js",
+    "src/arrival-observations.js"
+  ]
+}

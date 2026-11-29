@@ -1,0 +1,244 @@
+[
+  {
+    "code": "5104406",
+    "name": "LOADING BAR 100CM BLACK L2.0",
+    "kind": "bar",
+    "sheet": "LINEAR",
+    "row": 3
+  },
+  {
+    "code": "5104408",
+    "name": "SHELF 12CM 1M L2.0",
+    "kind": "shelf",
+    "sheet": "LINEAR",
+    "row": 5
+  },
+  {
+    "code": "5104409",
+    "name": "WIRE PEG 48CM WITH LABEL HOLDER L2.0",
+    "kind": "wire",
+    "sheet": "LINEAR",
+    "row": 6,
+    "projectionMm": 480,
+    "grids": [
+      "High L-Grid",
+      "High T-Grid"
+    ]
+  },
+  {
+    "code": "5139976",
+    "name": "FLAT PEG 48CM WITH LABEL HOLDER L2.0",
+    "kind": "flat",
+    "sheet": "LINEAR",
+    "row": 7,
+    "projectionMm": 480,
+    "grids": [
+      "High L-Grid",
+      "High T-Grid"
+    ]
+  },
+  {
+    "code": "5139979",
+    "name": "50CM U PEG L2.0",
+    "kind": "u",
+    "sheet": "LINEAR",
+    "row": 8
+  },
+  {
+    "code": "5281882",
+    "name": "FLAT PEG FOR 36CM L2.0",
+    "kind": "flat",
+    "sheet": "LINEAR",
+    "row": 10,
+    "projectionMm": 360,
+    "grids": [
+      "Low Grid"
+    ]
+  },
+  {
+    "code": "5281902",
+    "name": "TUBE PEG NO LABEL 36CM L2.0",
+    "kind": "tube",
+    "sheet": "LINEAR",
+    "row": 11,
+    "projectionMm": 360,
+    "grids": [
+      "Low Grid"
+    ]
+  },
+  {
+    "code": "5312888",
+    "name": "TUBE PEG NO LABEL 48CM L2.0",
+    "kind": "tube",
+    "sheet": "LINEAR",
+    "row": 13,
+    "projectionMm": 480,
+    "grids": [
+      "High L-Grid",
+      "High T-Grid"
+    ]
+  },
+  {
+    "code": "5422948",
+    "name": "FOLDING BASKET 50CM H18 L2.0",
+    "kind": "basket",
+    "sheet": "LINEAR",
+    "row": 20
+  },
+  {
+    "code": "5428535",
+    "name": "FOLDING BASKET 25CM L2.0",
+    "kind": "basket",
+    "sheet": "LINEAR",
+    "row": 50
+  },
+  {
+    "code": "5422953",
+    "name": "SHOE RACK L2.0",
+    "kind": "shoe",
+    "sheet": "LINEAR",
+    "row": 22
+  },
+  {
+    "code": "5428443",
+    "name": "REINFORCED TORSO PEG A L2.0",
+    "kind": "torso",
+    "sheet": "LINEAR",
+    "row": 44
+  },
+  {
+    "code": "5433314",
+    "name": "33cm U peg",
+    "kind": "u",
+    "sheet": "LINEAR",
+    "row": 77
+  },
+  {
+    "code": "5428596",
+    "name": "TG 2.0 LOADING BAR 1.2 M",
+    "kind": "bar",
+    "sheet": "TG",
+    "row": 5
+  },
+  {
+    "code": "5428599",
+    "name": "TG 2.0 WOOD SHELF 1.2M",
+    "kind": "shelf",
+    "sheet": "TG",
+    "row": 7
+  },
+  {
+    "code": "5428601",
+    "name": "TG 2.0 TUBE PEG WITH PRICE HOLDER",
+    "kind": "tube",
+    "sheet": "TG",
+    "row": 8
+  },
+  {
+    "code": "5428602",
+    "name": "TG 2.0 U PEG",
+    "kind": "u",
+    "sheet": "TG",
+    "row": 9
+  },
+  {
+    "code": "UNVERIFIED-TG-FLAT-PEG",
+    "name": "TG signage flat peg (code unverified)",
+    "kind": "flat",
+    "sheet": "L65",
+    "grids": ["TG 2.0"]
+  },
+  {
+    "code": "5428603",
+    "name": "TG 2.0 WIRE PEG WITH PRICE LABLE",
+    "kind": "wire",
+    "sheet": "TG",
+    "row": 10
+  },
+  {
+    "code": "5428604",
+    "name": "TG 2.0 SHOE RACK",
+    "kind": "shoe",
+    "sheet": "TG",
+    "row": 11
+  },
+  {
+    "code": "5428605",
+    "name": "TG 2.0 MANNEQUIN PEG TYPE A",
+    "kind": "torso",
+    "sheet": "TG",
+    "row": 12
+  },
+  {
+    "code": "5428806",
+    "name": "LIGHT ARCH 1M BAR · overhead cross member",
+    "kind": "arch",
+    "sheet": "ARCH",
+    "row": 4
+  },
+  {
+    "code": "5281918",
+    "name": "BLISTER PEG FOR 36CM L2.0",
+    "kind": "blister",
+    "sheet": "LINEAR",
+    "row": 12,
+    "projectionMm": 360,
+    "grids": [
+      "Low Grid"
+    ]
+  },
+  {
+    "code": "5312889",
+    "name": "BLISTER PEG 48CM L2.0",
+    "kind": "blister",
+    "sheet": "LINEAR",
+    "row": 14,
+    "projectionMm": 480,
+    "grids": [
+      "High L-Grid",
+      "High T-Grid"
+    ]
+  },
+  {
+    "code": "5281871",
+    "name": "WIRE PEG · short (catalogue: 36M)",
+    "kind": "wire",
+    "sheet": "LINEAR",
+    "row": 9,
+    "projectionMm": 360,
+    "grids": [
+      "Low Grid"
+    ]
+  },
+  {
+    "code": "5428395",
+    "name": "BALL PEG L2.0",
+    "kind": "ball",
+    "sheet": "LINEAR",
+    "row": 35,
+    "previewOnly": true
+  },
+  {
+    "code": "5428607",
+    "name": "TG 2.0 BALL PEG",
+    "kind": "ball",
+    "sheet": "TG",
+    "row": 14
+  },
+  {
+    "code": "5433341",
+    "name": "SEPARATOR FOR BASKET 50CM L2.0",
+    "kind": "separator",
+    "sheet": "LINEAR",
+    "row": 21,
+    "previewOnly": true
+  },
+  {
+    "code": "5428545",
+    "name": "HANGING BAR ADAPTOR L2.0",
+    "kind": "adaptor",
+    "sheet": "LINEAR",
+    "row": 54,
+    "previewOnly": true
+  }
+]
