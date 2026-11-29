@@ -13,7 +13,7 @@ async function verifyFixtureBuilder(browser,base,errors){
  builderPage.setDefaultTimeout(10_000);
  builderPage.on('pageerror',error=>errors.push(error.message));
  const builderButton=(name,scope=builderPage)=>scope.getByRole('button',{name,exact:true});
- await builderPage.goto(base+'/');
+ await builderPage.goto(base+'/fixture-builder.html');
  const builderCanvas=builderPage.locator('.builder-canvas canvas');
  await builderCanvas.waitFor();
  await builderPage.locator('[data-grid]').getByRole('button',{name:'High T-Grid',exact:true}).click();
@@ -73,7 +73,7 @@ async function verifyFixtureBuilder(browser,base,errors){
  builderPage.once('dialog',message=>message.accept());
  await builderButton('Delete',imported).click();
  assert.equal(await builderPage.locator('.builder-library-row').count(),1);
- await builderPage.goto(base+'/store.html');
+ await builderPage.goto(base+'/');
  await builderPage.locator('.modes [data-mode=implementation]').click();
  await builderButton('Plan').click();
  const storeCanvas=builderPage.locator('#viewport canvas');
@@ -215,7 +215,7 @@ try{
  assert.match(await page.locator('#dimensions').innerText(),/470 mm projection \(custom\)/);
  assert.equal(await page.locator('#parameter-status').innerText(),'');
 
- await page.goto(base+'/store.html');
+ await page.goto(base+'/');
  await page.locator('#viewport canvas').waitFor();
  const mode=name=>page.locator((name==='merchandising'?'':'.modes ')+'[data-mode='+name+']').click();
  const openDetails=async id=>{
