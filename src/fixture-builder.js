@@ -74,6 +74,8 @@ export function openFixtureBuilder(host,{run:initial,apply,onClose}={}){
  const library=fixtureLibrary(localStorage);
  host.innerHTML=`<section class="fixture-builder">
  <div class="builder-heading"><h1>Fixture Builder</h1><div class="slot-actions" data-actions></div></div>
+ <nav class="builder-jumps" aria-label="Fixture Builder sections">
+ <button type="button" data-section="view">View</button><button type="button" data-section="inventory">Parts</button><button type="button" data-section="properties">Assembly</button><button type="button" data-section="library">Saved</button></nav>
  <div class="builder-columns">
  <aside class="card builder-inventory"><div data-assembly-inventory></div><h2>Components</h2><input type="search" placeholder="Search name or code" aria-label="Search components">
  <select aria-label="Component category"></select><label class="builder-check"><input type="checkbox" checked> Compatible with grid</label><div data-inventory></div></aside>
@@ -85,6 +87,9 @@ export function openFixtureBuilder(host,{run:initial,apply,onClose}={}){
  <section class="card builder-library"><h2>My Fixtures</h2><div class="slot-actions" data-library-tools></div><div data-library></div></section>
  </section>`;
  const $=selector=>host.querySelector(selector);
+ for (const button of host.querySelectorAll('[data-section]')) {
+  button.onclick=()=>$('.builder-'+button.dataset.section).scrollIntoView({block:'start'});
+ }
  const inventory=$('[data-inventory]'),settings=$('[data-settings]'),mounted=$('[data-mounted]'),status=$('[data-status]');
  const tools=$('.builder-tools'),viewport=$('.builder-canvas');
  const options=$('.builder-inventory select'),search=$('.builder-inventory input[type=search]'),compatibleOnly=$('.builder-inventory input[type=checkbox]');

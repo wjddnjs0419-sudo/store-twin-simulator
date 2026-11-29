@@ -84,6 +84,10 @@ if(profile){
 if(!profile)mountL65SourceCounts(document.querySelector('#l65-source'));
 const scene = new T.Scene();
 scene.background = new T.Color('#e9eef1');
+const viewOptions = document.querySelector('#view-options');
+viewOptions.addEventListener('click', () => {
+ viewOptions.setAttribute('aria-expanded', String(viewOptions.getAttribute('aria-expanded') !== 'true'));
+});
 const viewport = document.querySelector('#viewport');
 const renderer = new T.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));

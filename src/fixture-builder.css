@@ -55,3 +55,17 @@ header a { color: inherit; }
 .builder-placement[hidden] { display: none; }
 .builder-placement [role="status"] { flex: 1 1 180px; font-size: .8rem; }
 .builder-canvas.placing-assembly canvas { cursor: crosshair; }
+
+.builder-jumps { display: none; }
+@media (max-width: 760px) {
+  .builder-jumps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: sticky; top: 0; z-index: 2; gap: 4px; padding-block: 6px; background: #fafafa; }
+  .builder-jumps button { padding-inline: 3px; }
+  .builder-columns { grid-template-columns: minmax(0, 1fr); }
+  .builder-columns > *, .builder-library { scroll-margin-top: 64px; }
+  .builder-inventory, .builder-properties { max-height: none; }
+  .builder-inventory [data-inventory] { max-height: 46svh; overflow: auto; }
+  .builder-canvas { height: clamp(230px, 42svh, 440px); }
+  .fixture-builder-dialog { width: 100%; max-height: 100dvh; padding: 12px; }
+  .builder-tools, .builder-tools label { min-width: 0; max-width: 100%; }
+  .builder-part small { font-size: 12px; }
+}
